@@ -74,6 +74,11 @@ enum Commands {
         #[arg(long, default_value = "reports")]
         out: PathBuf,
     },
+    /// Inventorie les residus connus en lecture seule
+    Residues {
+        #[arg(long)]
+        json: bool,
+    },
     /// Construit un plan de reparation a partir d'un rapport de scan
     Plan {
         #[arg(long)]
@@ -275,6 +280,30 @@ fn run(cli: Cli) -> Result<(), CoreError> {
             }
             println!("Rapport JSON : {}", json_path.display());
             println!("Rapport HTML : {}", html_path.display());
+            Ok(())
+        }
+        Commands::Residues { json } => {
+            let inventory = orch::residues::scan_default_locations()?;
+            if json {
+                println!("{}", serde_json::to_string_pretty(&inventory)?);
+            } else {
+                println!("Inventaire des residus (lecture seule ; aucune suppression).");
+                for entry in &inventory.entries {
+                    let status = match entry.status {
+                        orch::residues::ResidueScanStatus::Scanned => "analyse",
+                        orch::residues::ResidueScanStatus::Missing => "absent",
+                        orch::residues::ResidueScanStatus::SkippedLink => "lien ignore",
+                    };
+                    println!(
+                        "{} | {} | {} | {} fichier(s) | {} octets",
+                        entry.category.label(),
+                        entry.path,
+                        status,
+                        entry.file_count,
+                        entry.bytes
+                    );
+                }
+            }
             Ok(())
         }
         Commands::Plan { input, source, out } => {

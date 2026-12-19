@@ -1,5 +1,7 @@
 //! Orchestration winclean cote operateur : scan lecture seule, plan, execution.
 
+pub mod residues;
+
 use std::path::{Path, PathBuf};
 
 use chrono::Utc;

@@ -489,3 +489,15 @@ fn update_commands_reject_unc_paths_before_file_access() {
         assert!(stderr.contains("UNC"), "cas {name}, stderr: {stderr}");
     }
 }
+
+#[test]
+fn residues_help_exposes_json_output() {
+    let output = Command::new(env!("CARGO_BIN_EXE_winclean"))
+        .args(["residues", "--help"])
+        .output()
+        .expect("lancer winclean");
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("--json"), "stdout: {stdout}");
+}

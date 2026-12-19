@@ -32,6 +32,19 @@ Controles effectues :
 5. audit registre R0 (regles documentees) ;
 6. inventaire pilotes (si `--drivers`), sans aucune suppression.
 
+### `winclean residues [--json]`
+
+Inventorie sans modification les fichiers temporaires utilisateur, le dossier
+`Windows\Temp`, le cache de telechargement Windows Update et `Windows.old`.
+La sortie donne seulement le chemin racine, le nombre de fichiers et la taille
+cumulee : aucun nom de fichier n'est collecte ni supprime. Les liens sont ignores
+pour ne pas parcourir une cible externe. Les erreurs d'acces sont remontees, et
+un dossier depassant 100 000 elements provoque un refus explicite plutot qu'un
+rapport partiel. Cette commande ne decide pas qu'un pilote est inutilise ; pour
+les pilotes, utiliser `winclean drivers list` (audit sans suppression).
+
+Avec `--json`, produit le meme inventaire structure en JSON.
+
 ### `winclean plan --input <rapport.json> [--source <dossier>] [--out <plan.json>]`
 
 Construit un plan minimal a partir du rapport. `--source` exige un manifeste
